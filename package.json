@@ -1,0 +1,12 @@
+{
+  "name": "estimation-game",
+  "version": "1.0.0",
+  "description": "A self-hosted, host-paced estimation game for a live event.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

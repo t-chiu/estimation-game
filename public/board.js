@@ -1,0 +1,59 @@
+import { api, h, live } from '/dom.js';
+import { answerHero, leaderboard } from '/shared.js';
+
+const root = document.getElementById('app');
+let view = null;
+
+const people = (n) => `${n} ${n === 1 ? 'player' : 'players'}`;
+
+function stagePanel(v) {
+  const q = v.question;
+  if (v.stage === 'lobby') {
+    return [
+      h('p', { class: 'count' }, 'Join on your phone'),
+      h('p', { class: 'join-url num' }, v.joinUrl ?? location.host),
+      h('p', { class: 'lede' }, `${people(v.playing)} in. ${v.questionCount} questions coming up.`),
+    ];
+  }
+  if (v.stage === 'finished') {
+    return [h('p', { class: 'count' }, 'Final results'), h('p', { class: 'screen-prompt' }, 'That is the game. Thanks for playing.')];
+  }
+  return [
+    h('p', { class: 'count' }, `Question ${q.number} of ${q.total}`),
+    h('p', { class: 'screen-prompt' }, q.prompt, q.unit && !v.reveal ? h('span', { class: 'unit' }, ` (${q.unit})`) : null),
+    v.reveal ? answerHero(q, v.reveal.answer, v.reveal.note) : h('p', { class: 'lede waiting' }, 'Answer on your phone.'),
+    h('p', { class: 'tally num' }, `${v.answered} of ${v.playing} answered`),
+  ];
+}
+
+function render() {
+  const v = view;
+  document.title = `${v.title} leaderboard`;
+  const lobby = v.stage === 'lobby';
+  root.replaceChildren(
+    h('header', { class: 'masthead' }, h('h1', {}, v.title), h('p', { class: 'who' }, people(v.playing))),
+    h('div', { class: 'screen-grid' },
+      h('main', { class: 'sheet stage-panel' }, ...stagePanel(v)),
+      h('section', { class: 'sheet', 'aria-labelledby': 'board-title' },
+        h('h2', { id: 'board-title' }, lobby ? 'In the room' : 'Leaderboard'),
+        lobby
+          ? h('ul', { class: 'roster' }, v.leaderboard.map((row) => h('li', {}, row.username)))
+          : leaderboard(v.leaderboard, { thisQuestion: v.stage === 'reveal', labels: true }),
+      ),
+    ),
+  );
+}
+
+async function refresh() {
+  try {
+    const next = await api('/api/board');
+    if (JSON.stringify(next) === JSON.stringify(view)) return;
+    view = next;
+    render();
+  } catch (err) {
+    if (!view) root.replaceChildren(h('p', { class: 'error' }, err.message));
+  }
+}
+
+await refresh();
+live(refresh);

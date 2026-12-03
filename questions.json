@@ -1,0 +1,48 @@
+{
+  "title": "EH2 Fermi",
+  "intro": "One guess per question. The host reveals each answer. Get as close as you can.",
+  "questions": [
+    {
+      "question": "How many seconds are there in a year?",
+      "answer": 31536000,
+      "unit": "seconds",
+      "note": "365 days x 24 hours x 3,600 seconds."
+    },
+    {
+      "question": "How many times does a human heart beat in an 80-year life?",
+      "answer": "2.9 billion",
+      "unit": "beats",
+      "note": "About 70 beats a minute, around 37 million a year."
+    },
+    {
+      "question": "How many litres of water fill an Olympic swimming pool?",
+      "answer": "2.5 million",
+      "unit": "litres",
+      "note": "50 m x 25 m x 2 m deep is 2,500 cubic metres."
+    },
+    {
+      "question": "How far does the Earth travel around the Sun in one year, in kilometres?",
+      "answer": "940 million",
+      "unit": "km",
+      "note": "The orbit is roughly a circle with a radius of 150 million km."
+    },
+    {
+      "question": "How many cells make up an adult human body?",
+      "answer": "37 trillion",
+      "unit": "cells",
+      "note": "The best-known estimate, from a 2013 study, is 3.72 x 10^13."
+    },
+    {
+      "question": "How many times does a car wheel turn on a 100 km drive?",
+      "answer": 50000,
+      "unit": "turns",
+      "note": "A typical tyre is about 2 m around."
+    },
+    {
+      "question": "How many sheets of office paper would you stack to reach the height of Mount Everest?",
+      "answer": "88 million",
+      "unit": "sheets",
+      "note": "Everest is 8,849 m and a sheet is about 0.1 mm thick."
+    }
+  ]
+}
