@@ -17,14 +17,15 @@ function load(contents) {
 
 const q = (extra) => ({ question: 'How many?', answer: 10, ...extra });
 
-test('applies defaults for title, intro, ids, unit and note', () => {
-  const config = load({ questions: [q(), q({ answer: '2.5 million', unit: 'x', note: 'why' })] })();
+test('applies defaults for title, intro, ids, unit, note and color', () => {
+  const config = load({ questions: [q(), q({ answer: '2.5 million', unit: 'x', note: 'why', color: 'wow' })] })();
   assert.equal(config.title, 'Estimation game');
   assert.equal(config.intro, '');
   assert.deepEqual(config.questions.map((x) => x.id), ['q1', 'q2']);
   assert.equal(config.questions[0].unit, '');
   assert.equal(config.questions[1].answer, 2.5e6);
   assert.equal(config.questions[1].note, 'why');
+  assert.deepEqual(config.questions.map((x) => x.color), ['', 'wow']);
 });
 
 test('keeps explicit ids, title and intro', () => {

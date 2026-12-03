@@ -139,7 +139,7 @@ export function playerView(state, config, player) {
       ...base,
       stage: 'reveal',
       question: publicQuestion(question, questions),
-      result: { ...answerFor(player, question), answer: question.answer, note: question.note, closerThan: closerThan(state, question, player) },
+      result: { ...answerFor(player, question), answer: question.answer, note: question.note, color: question.color, closerThan: closerThan(state, question, player) },
       standing,
       leaderboard: board,
     };
@@ -163,7 +163,7 @@ export function boardView(state, config) {
     stage: phase.name,
     questionCount: questions.length,
     question: question && publicQuestion(question, questions),
-    reveal: phase.name === 'reveal' ? { answer: question.answer, note: question.note } : null,
+    reveal: phase.name === 'reveal' ? { answer: question.answer, note: question.note, color: question.color } : null,
     ...(question ? answerCounts(state, question) : { answered: 0, playing: state.players.filter((p) => !p.archived).length }),
     leaderboard: leaderboard(state, config, null).map(({ you, ...row }) => row),
   };

@@ -12,9 +12,9 @@ const config = {
   title: 'Test Game',
   intro: 'Guess.',
   questions: [
-    { id: 'q1', prompt: 'First?', answer: 48611, unit: 'things', note: 'NOTE-ALPHA' },
-    { id: 'q2', prompt: 'Second?', answer: 7300000, unit: '', note: 'NOTE-BETA' },
-    { id: 'q3', prompt: 'Third?', answer: 29, unit: 'm', note: 'NOTE-GAMMA' },
+    { id: 'q1', prompt: 'First?', answer: 48611, unit: 'things', note: 'NOTE-ALPHA', color: 'COLOR-ALPHA' },
+    { id: 'q2', prompt: 'Second?', answer: 7300000, unit: '', note: 'NOTE-BETA', color: 'COLOR-BETA' },
+    { id: 'q3', prompt: 'Third?', answer: 29, unit: 'm', note: 'NOTE-GAMMA', color: '' },
   ],
 };
 
@@ -118,6 +118,20 @@ test('joining with a name already in the round resumes that player', async (t) =
   assert.equal(store.state.players.length, 1);
 });
 
+test('a late joiner gets in and scores 0 for what they missed', async (t) => {
+  const { base } = await boot(t);
+  const admin = await loginAdmin(base);
+  const ann = await joined(base, 'Ann');
+  await advance(admin);
+  await guess(ann, 'q1', '48611');
+  await advance(admin);
+
+  const late = client(base);
+  const res = await late.post('/api/join', { username: 'Latecomer' });
+  assert.equal(res.json.stage, 'reveal');
+  assert.deepEqual([res.json.result.guess, res.json.standing.points], [null, 0]);
+});
+
 test('guesses are taken only for the open question, once', async (t) => {
   const { base } = await boot(t);
   const admin = await loginAdmin(base);
@@ -149,7 +163,7 @@ test('answers stay hidden until the host reveals them', async (t) => {
 
   for (const path of ['/api/state', '/api/board']) {
     const { text } = await ann.get(path);
-    assert.doesNotMatch(text, /48611|NOTE-ALPHA|7300000|NOTE-BETA/, path);
+    assert.doesNotMatch(text, /48611|NOTE-ALPHA|COLOR-ALPHA|7300000|NOTE-BETA/, path);
   }
 
   await advance(admin);
@@ -158,8 +172,8 @@ test('answers stay hidden until the host reveals them', async (t) => {
   assert.equal(state.result.answer, 48611);
   assert.equal(state.result.note, 'NOTE-ALPHA');
   const board = await ann.get('/api/board');
-  assert.deepEqual(board.json.reveal, { answer: 48611, note: 'NOTE-ALPHA' });
-  assert.doesNotMatch(board.text, /7300000|NOTE-BETA|"token"/);
+  assert.deepEqual(board.json.reveal, { answer: 48611, note: 'NOTE-ALPHA', color: 'COLOR-ALPHA' });
+  assert.doesNotMatch(board.text, /7300000|NOTE-BETA|COLOR-BETA|"token"/);
 });
 
 test('a full game: no answer scores 0 and points add up to 100', async (t) => {

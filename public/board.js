@@ -1,8 +1,9 @@
 import { api, h, live } from '/dom.js';
-import { answerHero, leaderboard } from '/shared.js';
+import { answerHero, leaderboard, sortToggle } from '/shared.js';
 
 const root = document.getElementById('app');
 let view = null;
+let sort = 'overall';
 
 const people = (n) => `${n} ${n === 1 ? 'player' : 'players'}`;
 
@@ -21,7 +22,7 @@ function stagePanel(v) {
   return [
     h('p', { class: 'count' }, `Question ${q.number} of ${q.total}`),
     h('p', { class: 'screen-prompt' }, q.prompt, q.unit && !v.reveal ? h('span', { class: 'unit' }, ` (${q.unit})`) : null),
-    v.reveal ? answerHero(q, v.reveal.answer, v.reveal.note) : h('p', { class: 'lede waiting' }, 'Answer on your phone.'),
+    v.reveal ? answerHero(q, v.reveal) : h('p', { class: 'lede waiting' }, 'Answer on your phone.'),
     h('p', { class: 'tally num' }, `${v.answered} of ${v.playing} answered`),
   ];
 }
@@ -30,15 +31,22 @@ function render() {
   const v = view;
   document.title = `${v.title} leaderboard`;
   const lobby = v.stage === 'lobby';
+  const revealed = v.stage === 'reveal';
   root.replaceChildren(
     h('header', { class: 'masthead' }, h('h1', {}, v.title), h('p', { class: 'who' }, people(v.playing))),
     h('div', { class: 'screen-grid' },
       h('main', { class: 'sheet stage-panel' }, ...stagePanel(v)),
       h('section', { class: 'sheet', 'aria-labelledby': 'board-title' },
-        h('h2', { id: 'board-title' }, lobby ? 'In the room' : 'Leaderboard'),
+        h('div', { class: 'board-title' },
+          h('h2', { id: 'board-title' }, lobby ? 'In the room' : 'Leaderboard'),
+          revealed ? sortToggle(sort, (next) => {
+            sort = next;
+            render();
+          }) : null,
+        ),
         lobby
           ? h('ul', { class: 'roster' }, v.leaderboard.map((row) => h('li', {}, row.username)))
-          : leaderboard(v.leaderboard, { thisQuestion: v.stage === 'reveal', labels: true }),
+          : leaderboard(v.leaderboard, { sort: revealed ? sort : 'overall', wide: true }),
       ),
     ),
   );

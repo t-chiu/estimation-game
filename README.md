@@ -67,13 +67,14 @@ Edit `questions.json` and restart the server. If the file has a mistake, the ser
       "question": "How many seconds are there in a year?",
       "answer": "31,536,000",
       "unit": "seconds",
-      "note": "365 days x 24 x 60 x 60."
+      "note": "365 days x 24 x 60 x 60.",
+      "color": "That is close to pi times ten million."
     }
   ]
 }
 ```
 
-Only `question` and `answer` are required. `title`, `intro`, `unit`, `note` and `id` are optional. The default `id` is `q1`, `q2` and so on, by position. Ids must be unique.
+Only `question` and `answer` are required. `title`, `intro`, `unit`, `note`, `color` and `id` are optional. `note` and `color` both appear with the answer when the host reveals it, and not before. Use `note` for how the answer is worked out and `color` for a fun line about it. The default `id` is `q1`, `q2` and so on, by position. Ids must be unique.
 
 `answer` can be a number or text. These all work, and players can type them too:
 

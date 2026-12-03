@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { parseQuantity } from './quantity.js';
 
-/** @typedef {{ id: string, prompt: string, answer: number, unit: string, note: string }} Question */
+/** @typedef {{ id: string, prompt: string, answer: number, unit: string, note: string, color: string }} Question */
 /** @typedef {{ title: string, intro: string, questions: Question[] }} GameConfig */
 
 const DEFAULT_TITLE = 'Estimation game';
@@ -67,6 +67,7 @@ function parseQuestion(entry, i, file) {
     answer,
     unit: textOr(entry.unit, ''),
     note: textOr(entry.note, ''),
+    color: textOr(entry.color, ''),
   };
 }
 

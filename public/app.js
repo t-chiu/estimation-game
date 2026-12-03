@@ -1,12 +1,13 @@
 import { api, h, live, ordinal, svg } from '/dom.js';
 import { formatFactor, formatQuantity, parseQuantity } from '/quantity.js';
-import { answerHero, fullNumber, leaderboard, multiplierText, pointsText, withUnit } from '/shared.js';
+import { answerHero, fullNumber, leaderboard, multiplierText, pointsText, sortToggle, withUnit } from '/shared.js';
 
 const MAGNITUDE_BUTTONS = ['thousand', 'million', 'billion', 'trillion'];
 const TRAILING_MAGNITUDE = /\s*(thousand|million|billion|trillion)$/i;
 
 const root = document.getElementById('app');
 let view = null;
+let sort = 'overall';
 
 function render() {
   document.title = view.title;
@@ -57,7 +58,7 @@ function renderJoin(v) {
     v.intro ? h('p', { class: 'lede' }, v.intro) : null,
     h('p', { class: 'count' }, questionCount(v.questionCount)),
     form,
-    h('p', { class: 'muted' }, 'Already playing? Enter the same name to pick up where you left off.'),
+    h('p', { class: 'muted' }, 'Already joined? Enter the same name to pick up where you left off.'),
   );
 }
 
@@ -154,7 +155,7 @@ function renderReveal(v) {
   const answered = r.guess !== null;
   return sheet(v,
     ...questionHead(q),
-    answerHero(q, r.answer, r.note),
+    answerHero(q, r),
     answered
       ? [
         h('dl', { class: 'compare' }, h('div', {}, h('dt', {}, 'Your guess'), h('dd', { class: 'num mine' }, withUnit(r.guess, q.unit)))),
@@ -165,7 +166,13 @@ function renderReveal(v) {
       : h('p', { class: 'verdict' }, 'No answer from you. 0 for this one.'),
     h('h2', {}, 'Leaderboard'),
     standingLine(v.standing),
-    leaderboard(v.leaderboard),
+    sortToggle(sort, (next) => {
+      sort = next;
+      const top = window.scrollY;
+      render();
+      window.scrollTo(0, top);
+    }),
+    leaderboard(v.leaderboard, { sort }),
     h('p', { class: 'muted waiting' }, q.number < q.total ? 'The host will open the next question.' : 'The host will show the final results.'),
   );
 }

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { adminView, boardView, closerThan, errorFactor, nextPhase, parseUsername, phaseKey, playerView, revealedCount, standings, toCsv } from '../src/game.js';
 
 const questions = [
-  { id: 'a', prompt: 'First?', answer: 100, unit: 'u', note: 'n1' },
-  { id: 'b', prompt: 'Second?', answer: 1000, unit: '', note: 'n2' },
+  { id: 'a', prompt: 'First?', answer: 100, unit: 'u', note: 'n1', color: 'c1' },
+  { id: 'b', prompt: 'Second?', answer: 1000, unit: '', note: 'n2', color: 'c2' },
 ];
 const config = { title: 'T', intro: 'I', questions };
 
@@ -98,13 +98,13 @@ test('player view per stage never carries an unrevealed answer', () => {
   const typing = playerView(state({ name: 'question', index: 1 }, players), config, me);
   assert.equal(typing.guess, null);
   assert.ok(!('answered' in typing));
-  assert.doesNotMatch(JSON.stringify(typing), /1000|n2/);
+  assert.doesNotMatch(JSON.stringify(typing), /1000|n2|c2/);
 
   const reveal = playerView(state({ name: 'reveal', index: 0 }, players), config, me);
-  assert.deepEqual(reveal.result, { guess: 200, factor: 2, answer: 100, note: 'n1', closerThan: 0 });
+  assert.deepEqual(reveal.result, { guess: 200, factor: 2, answer: 100, note: 'n1', color: 'c1', closerThan: 0 });
   assert.deepEqual(reveal.leaderboard.map((r) => [r.username, r.factor, r.you]), [['other', 1, false], ['me', 2, true]]);
   assert.equal(reveal.standing.rank, 2);
-  assert.doesNotMatch(JSON.stringify(reveal), /1000|n2|tok-/);
+  assert.doesNotMatch(JSON.stringify(reveal), /1000|n2|c2|tok-/);
 
   const finished = playerView(state({ name: 'finished' }, players), config, me);
   assert.deepEqual(finished.perQuestion.map((q) => [q.answer, q.guess, q.factor]), [[100, 200, 2], [1000, null, null]]);
@@ -125,10 +125,10 @@ test('board view shows the question, then the answer, and counts who answered', 
 
   const open = boardView(state({ name: 'question', index: 0 }, players), config);
   assert.deepEqual([open.answered, open.playing, open.reveal], [1, 2, null]);
-  assert.doesNotMatch(JSON.stringify(open), /"answer"|n1/);
+  assert.doesNotMatch(JSON.stringify(open), /"answer"|n1|c1/);
 
   const shown = boardView(state({ name: 'reveal', index: 0 }, players), config);
-  assert.deepEqual(shown.reveal, { answer: 100, note: 'n1' });
+  assert.deepEqual(shown.reveal, { answer: 100, note: 'n1', color: 'c1' });
   assert.deepEqual(shown.leaderboard, [
     { rank: 1, username: 'x', multiplier: 1, points: 100, factor: 1 },
     { rank: 2, username: 'y', multiplier: null, points: 0, factor: null },

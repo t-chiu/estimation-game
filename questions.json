@@ -6,43 +6,50 @@
       "question": "How many seconds are there in a year?",
       "answer": 31536000,
       "unit": "seconds",
-      "note": "365 days x 24 hours x 3,600 seconds."
+      "note": "365 days x 24 hours x 3,600 seconds.",
+      "color": "That is close to pi times ten million. Physicists really do use that shortcut."
     },
     {
       "question": "How many times does a human heart beat in an 80-year life?",
       "answer": "2.9 billion",
       "unit": "beats",
-      "note": "About 70 beats a minute, around 37 million a year."
+      "note": "About 70 beats a minute, around 37 million a year.",
+      "color": "About 100,000 beats every single day, with no days off."
     },
     {
       "question": "How many litres of water fill an Olympic swimming pool?",
       "answer": "2.5 million",
       "unit": "litres",
-      "note": "50 m x 25 m x 2 m deep is 2,500 cubic metres."
+      "note": "50 m x 25 m x 2 m deep is 2,500 cubic metres.",
+      "color": "One bath a day would take you more than 40 years to get through it."
     },
     {
       "question": "How far does the Earth travel around the Sun in one year, in kilometres?",
       "answer": "940 million",
       "unit": "km",
-      "note": "The orbit is roughly a circle with a radius of 150 million km."
+      "note": "The orbit is roughly a circle with a radius of 150 million km.",
+      "color": "You are doing about 107,000 km/h right now. Hold on."
     },
     {
       "question": "How many cells make up an adult human body?",
       "answer": "37 trillion",
       "unit": "cells",
-      "note": "The best-known estimate, from a 2013 study, is 3.72 x 10^13."
+      "note": "The best-known estimate, from a 2013 study, is 3.72 x 10^13.",
+      "color": "And you carry roughly as many bacteria again. You are never alone."
     },
     {
       "question": "How many times does a car wheel turn on a 100 km drive?",
       "answer": 50000,
       "unit": "turns",
-      "note": "A typical tyre is about 2 m around."
+      "note": "A typical tyre is about 2 m around.",
+      "color": "A set of tyres that lasts 50,000 km turns about 25 million times."
     },
     {
       "question": "How many sheets of office paper would you stack to reach the height of Mount Everest?",
       "answer": "88 million",
       "unit": "sheets",
-      "note": "Everest is 8,849 m and a sheet is about 0.1 mm thick."
+      "note": "Everest is 8,849 m and a sheet is about 0.1 mm thick.",
+      "color": "At 500 sheets a ream, that is 176,000 reams. Order early."
     }
   ]
 }
