@@ -1,6 +1,6 @@
 import { api, h, live, ordinal, svg } from '/dom.js';
 import { formatFactor, formatQuantity, parseQuantity } from '/quantity.js';
-import { answerHero, fullNumber, leaderboard, multiplierText, pointsText, sortToggle, withUnit } from '/shared.js';
+import { answerHero, fullNumber, leaderboard, multiplierText, pointsText, showGate, sortToggle, withUnit } from '/shared.js';
 
 const MAGNITUDE_BUTTONS = ['thousand', 'million', 'billion', 'trillion'];
 const TRAILING_MAGNITUDE = /\s*(thousand|million|billion|trillion)$/i;
@@ -113,7 +113,7 @@ function renderQuestion(v) {
         view = await api('/api/guess', { questionId: q.id, guess: input.value });
         render();
       } catch (err) {
-        if (err.status === 409) return refresh();
+        if (err.status === 409 || err.status === 401) return refresh();
         error.textContent = err.message;
         busy = false;
         update();
@@ -244,7 +244,8 @@ async function refresh() {
     view = next;
     render();
   } catch (err) {
-    if (!view) root.replaceChildren(h('p', { class: 'error' }, err.message));
+    if (showGate(root, err, refresh)) view = null;
+    else if (!view) root.replaceChildren(h('p', { class: 'error' }, err.message));
   }
 }
 

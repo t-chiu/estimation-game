@@ -1,4 +1,4 @@
-import { h } from '/dom.js';
+import { api, h } from '/dom.js';
 import { formatFactor, formatQuantity } from '/quantity.js';
 
 export const fullNumber = (n) => (n >= 1e15 || n < 0.001 ? formatQuantity(n) : n.toLocaleString('en-US', { maximumFractionDigits: 6 }));
@@ -65,4 +65,39 @@ export function answerHero(question, { answer, note, color }) {
     note ? h('p', { class: 'note' }, note) : null,
     color ? h('p', { class: 'color-text' }, color) : null,
   );
+}
+
+/**
+ * Shows the game password form when a request was refused for lack of it.
+ * @returns {boolean} whether the error was handled here
+ */
+export function showGate(root, err, onGranted) {
+  if (err.status !== 401) return false;
+  if (root.querySelector('.gate')) return true;
+  const input = h('input', { type: 'password', autocomplete: 'off', 'aria-label': 'Game password', placeholder: 'Game password' });
+  const error = h('p', { class: 'error', role: 'alert' });
+  const button = h('button', { type: 'submit', class: 'primary' }, 'Enter');
+  const form = h('form', {
+    class: 'stack',
+    onsubmit: async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      error.textContent = '';
+      try {
+        await api('/api/access', { password: input.value });
+        root.replaceChildren(h('p', { class: 'muted' }, 'Loading...'));
+        await onGranted();
+      } catch (e) {
+        error.textContent = e.message;
+        button.disabled = false;
+      }
+    },
+  }, input, error, button);
+  root.replaceChildren(h('main', { class: 'sheet narrow gate' },
+    h('header', { class: 'masthead' }, h('h1', {}, 'Game password')),
+    h('p', { class: 'lede' }, 'Ask the host for the password.'),
+    form,
+  ));
+  input.focus();
+  return true;
 }

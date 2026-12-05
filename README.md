@@ -7,24 +7,27 @@ The title players see is set in `questions.json`. It has no dependencies and no 
 ## Run it
 
 ```
-ADMIN_PASSWORD=choose-something node server.js
+ADMIN_PASSWORD=choose-something GAME_PASSWORD=room-code node server.js
 ```
+
+Every page asks for a password before it shows anything about the game. Players and the screen use the game password. The admin page uses the admin password, which also opens the other two. The screen shows the join address and the game password once it is unlocked, so the room can read both off the projector.
 
 The server prints three sets of URLs. Use the printed LAN address (for example `http://192.168.1.20:3000/`), not `localhost`, so phones can reach it.
 
 | Page | Path | Who it is for |
 | --- | --- | --- |
-| Players | `/` | Everyone playing, on their phones. |
-| Screen | `/board` | The projector. Shows the question, the answer when revealed, and the leaderboard. No login. |
+| Players | `/` | Everyone playing, on their phones. Needs the game password. |
+| Screen | `/board` | The projector. Shows the question, the answer when revealed, and the leaderboard. Needs the game password. |
 | Admin | `/admin` | The host. Runs the game. Needs the admin password. |
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PORT` | `3000` | Port to listen on. |
 | `ADMIN_PASSWORD` | random | Admin password. If unset, a random one is generated and printed at startup. It changes on every start. |
+| `GAME_PASSWORD` | random | Password for the player and screen pages. If unset, a random one is generated and printed at startup. It changes on every start, and everyone has to enter the new one. |
 | `JOIN_URL` | the address the screen was opened at | The address the screen tells people to join at, for example `fermi.example.com`. Set it if you open the screen at `localhost`. |
 | `DATA_DIR` | `data/` next to `server.js` | Folder for the saved game (`game.json`) and finished rounds (`round-1.json` and so on). |
-| `QUESTIONS_FILE` | `questions.json` next to `server.js` | The question list. |
+| `QUESTIONS_FILE` | `questions.local.json` if it exists, otherwise `questions.json` | The question list. |
 
 ### Docker
 
@@ -32,8 +35,9 @@ The server prints three sets of URLs. Use the printed LAN address (for example `
 docker build -t estimation-game .
 docker run -p 3000:3000 \
   -e ADMIN_PASSWORD=choose-something \
+  -e GAME_PASSWORD=room-code \
   -v estimation-data:/app/data \
-  -v "$PWD/questions.json:/app/questions.json:ro" \
+  -v "$PWD/questions.local.json:/app/questions.local.json:ro" \
   estimation-game
 ```
 
@@ -43,7 +47,7 @@ If you put a reverse proxy in front, turn off response buffering for `/api/event
 
 ## How a round runs
 
-1. **Lobby.** Players open the player URL and enter a name. The screen shows the join address and who is in.
+1. **Lobby.** Players open the player URL, enter the game password, and enter a name. The screen shows the join address and who is in.
 2. **Question.** The host clicks **Start**. Every phone and the screen show the first question. Each player gets one guess, and it locks when they send it. The admin page and the screen count how many have answered.
 3. **Reveal.** The host clicks **Reveal the answer**. The answer appears highlighted on every phone and on the screen, with the leaderboard. Anyone who did not answer scores 0 for that question.
 4. The host clicks **Next** for each question, then **Show final results**.
@@ -56,7 +60,9 @@ The game is saved after every change. If the server restarts, the round carries 
 
 ## Edit the questions
 
-Edit `questions.json` and restart the server. If the file has a mistake, the server prints what is wrong and exits.
+The `questions.json` in this repository holds sample questions. Keep your real questions out of git: copy it to `questions.local.json`, which git ignores, and edit that. The server uses `questions.local.json` when it exists and prints which file it loaded. To keep the file somewhere else, set `QUESTIONS_FILE` to its path.
+
+Restart the server after editing. If the file has a mistake, the server prints what is wrong and exits.
 
 ```json
 {

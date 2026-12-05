@@ -38,13 +38,20 @@ class HttpError extends Error {
   }
 }
 
-/** @param {{ config: import('./config.js').GameConfig, store: ReturnType<typeof import('./store.js').openStore>, adminPassword: string }} deps */
-export function createApp({ config, store, adminPassword, joinUrl = null }) {
+/** @param {{ config: import('./config.js').GameConfig, store: ReturnType<typeof import('./store.js').openStore>, adminPassword: string, gamePassword?: string | null, joinUrl?: string | null }} deps gamePassword null leaves the player and screen pages open */
+export function createApp({ config, store, adminPassword, gamePassword = null, joinUrl = null }) {
   const adminToken = createHmac('sha256', adminPassword).update('admin-session').digest('hex');
+  const accessToken = gamePassword === null ? null : createHmac('sha256', gamePassword).update('game-access').digest('hex');
 
   const isAdmin = (req) => safeEqual(cookies(req).admin, adminToken);
   const playerOf = (req) => store.findByToken(cookies(req).player);
   const viewFor = (player) => playerView(store.state, config, player);
+
+  const hasAccess = (req) => accessToken === null || isAdmin(req) || safeEqual(cookies(req).access, accessToken);
+  const gated = (handler) => (ctx) => {
+    if (!hasAccess(ctx.req)) throw new HttpError(401, 'Enter the game password.');
+    return handler(ctx);
+  };
 
   const admin = (handler) => (ctx) => {
     if (!isAdmin(ctx.req)) throw new HttpError(401, 'Admin login required.');
@@ -61,18 +68,28 @@ export function createApp({ config, store, adminPassword, joinUrl = null }) {
   }, STREAM_KEEPALIVE_MS).unref();
 
   const routes = [
-    ['GET', /^\/api\/state$/, ({ req, res }) => json(res, 200, viewFor(playerOf(req)))],
+    ['POST', /^\/api\/access$/, async ({ req, res }) => {
+      const body = await readJson(req);
+      if (accessToken !== null && (typeof body.password !== 'string' || !safeEqual(sha256(body.password), sha256(gamePassword)))) {
+        await new Promise((resolve) => setTimeout(resolve, BAD_LOGIN_DELAY_MS));
+        throw new HttpError(401, 'Wrong password.');
+      }
+      res.writeHead(204, accessToken === null ? {} : { 'Set-Cookie': `access=${accessToken}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${PLAYER_COOKIE_AGE}` });
+      res.end();
+    }],
 
-    ['GET', /^\/api\/board$/, ({ res }) => json(res, 200, { ...boardView(store.state, config), joinUrl })],
+    ['GET', /^\/api\/state$/, gated(({ req, res }) => json(res, 200, viewFor(playerOf(req))))],
 
-    ['GET', /^\/api\/events$/, ({ req, res }) => {
+    ['GET', /^\/api\/board$/, gated(({ res }) => json(res, 200, { ...boardView(store.state, config), joinUrl, gamePassword }))],
+
+    ['GET', /^\/api\/events$/, gated(({ req, res }) => {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
       res.write('retry: 2000\n\n');
       streams.add(res);
       req.on('close', () => streams.delete(res));
-    }],
+    })],
 
-    ['POST', /^\/api\/join$/, async ({ req, res }) => {
+    ['POST', /^\/api\/join$/, gated(async ({ req, res }) => {
       const body = await readJson(req);
       const existing = playerOf(req);
       if (existing) return json(res, 200, viewFor(existing));
@@ -81,9 +98,9 @@ export function createApp({ config, store, adminPassword, joinUrl = null }) {
       const player = store.join(parsed.username);
       const cookie = `player=${player.token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${PLAYER_COOKIE_AGE}`;
       json(res, 200, viewFor(player), { 'Set-Cookie': cookie });
-    }],
+    })],
 
-    ['POST', /^\/api\/guess$/, async ({ req, res }) => {
+    ['POST', /^\/api\/guess$/, gated(async ({ req, res }) => {
       const body = await readJson(req);
       const player = playerOf(req);
       if (!player) throw new HttpError(401, 'Join the game first.');
@@ -96,7 +113,7 @@ export function createApp({ config, store, adminPassword, joinUrl = null }) {
         store.recordGuess(player.id, open.id, guess);
       }
       json(res, 200, viewFor(player));
-    }],
+    })],
 
     ['POST', /^\/api\/admin\/login$/, async ({ req, res }) => {
       const body = await readJson(req);

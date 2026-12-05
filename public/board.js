@@ -1,5 +1,5 @@
 import { api, h, live } from '/dom.js';
-import { answerHero, leaderboard, sortToggle } from '/shared.js';
+import { answerHero, leaderboard, showGate, sortToggle } from '/shared.js';
 
 const root = document.getElementById('app');
 let view = null;
@@ -7,12 +7,15 @@ let sort = 'overall';
 
 const people = (n) => `${n} ${n === 1 ? 'player' : 'players'}`;
 
+const joinHint = (v) => `${v.joinUrl ?? location.host}${v.gamePassword ? `, password ${v.gamePassword}` : ''} · `;
+
 function stagePanel(v) {
   const q = v.question;
   if (v.stage === 'lobby') {
     return [
       h('p', { class: 'count' }, 'Join on your phone'),
       h('p', { class: 'join-url num' }, v.joinUrl ?? location.host),
+      v.gamePassword ? h('p', { class: 'join-password' }, 'Password ', h('strong', { class: 'num' }, v.gamePassword)) : null,
       h('p', { class: 'lede' }, `${people(v.playing)} in. ${v.questionCount} questions coming up.`),
     ];
   }
@@ -33,7 +36,7 @@ function render() {
   const lobby = v.stage === 'lobby';
   const revealed = v.stage === 'reveal';
   root.replaceChildren(
-    h('header', { class: 'masthead' }, h('h1', {}, v.title), h('p', { class: 'who' }, people(v.playing))),
+    h('header', { class: 'masthead' }, h('h1', {}, v.title), h('p', { class: 'who' }, lobby ? null : joinHint(v), people(v.playing))),
     h('div', { class: 'screen-grid' },
       h('main', { class: 'sheet stage-panel' }, ...stagePanel(v)),
       h('section', { class: 'sheet', 'aria-labelledby': 'board-title' },
@@ -59,7 +62,8 @@ async function refresh() {
     view = next;
     render();
   } catch (err) {
-    if (!view) root.replaceChildren(h('p', { class: 'error' }, err.message));
+    if (showGate(root, err, refresh)) view = null;
+    else if (!view) root.replaceChildren(h('p', { class: 'error' }, err.message));
   }
 }
 

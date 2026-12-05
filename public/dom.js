@@ -36,9 +36,17 @@ const POLL_MS = 5000;
 
 /** Calls refresh whenever the server reports a change, with a slow poll in case the stream is blocked. */
 export function live(refresh) {
-  const source = new EventSource('/api/events');
-  source.onopen = refresh;
-  source.onmessage = refresh;
+  function connect() {
+    const source = new EventSource('/api/events');
+    source.onopen = refresh;
+    source.onmessage = refresh;
+    // The browser gives up for good when the stream is refused, which happens before the game password is entered.
+    source.onerror = () => {
+      if (source.readyState !== EventSource.CLOSED) return;
+      setTimeout(connect, POLL_MS);
+    };
+  }
+  connect();
   setInterval(refresh, POLL_MS);
 }
 

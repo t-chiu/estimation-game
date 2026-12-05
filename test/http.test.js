@@ -18,10 +18,10 @@ const config = {
   ],
 };
 
-async function boot(t, dataDir) {
+async function boot(t, dataDir, gamePassword = null) {
   const dir = dataDir ?? mkdtempSync(join(tmpdir(), 'estimation-http-'));
   const store = openStore(dir);
-  const server = createServer(createApp({ config, store, adminPassword: PASSWORD }));
+  const server = createServer(createApp({ config, store, adminPassword: PASSWORD, gamePassword }));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   const stop = () => new Promise((resolve) => {
@@ -344,4 +344,42 @@ test('pages, bad bodies and unknown paths', async (t) => {
   assert.equal((await c.get('/../server.js')).status, 404);
   assert.equal((await c.post('/api/join', '{not json')).status, 400);
   assert.equal((await c.post('/api/join', { username: 'Ann' }, { 'content-type': 'text/plain' })).status, 415);
+});
+
+test('with a game password, nothing about the game is served until it is entered', async (t) => {
+  const { base } = await boot(t, undefined, 'open-sesame');
+  const visitor = client(base);
+
+  for (const path of ['/api/state', '/api/board', '/api/events']) {
+    const res = await visitor.get(path);
+    assert.equal(res.status, 401, path);
+    assert.doesNotMatch(res.text, /Test Game|First\?|48611/);
+  }
+  assert.equal((await visitor.post('/api/join', { username: 'Ann' })).status, 401);
+  assert.equal((await visitor.post('/api/guess', { questionId: 'q1', guess: '5' })).status, 401);
+  for (const path of ['/', '/board', '/app.js', '/shared.js']) {
+    assert.doesNotMatch((await visitor.get(path)).text, /Test Game|First\?|48611|open-sesame/, path);
+  }
+
+  assert.equal((await visitor.post('/api/access', { password: 'nope' })).status, 401);
+  assert.equal((await visitor.post('/api/access', {})).status, 401);
+  assert.equal((await visitor.get('/api/state')).status, 401);
+
+  const granted = await visitor.post('/api/access', { password: 'open-sesame' });
+  assert.equal(granted.status, 204);
+  assert.match(granted.headers.get('set-cookie'), /^access=[0-9a-f]{64}; HttpOnly; SameSite=Lax; Path=\/;/);
+  assert.equal((await visitor.get('/api/state')).json.title, 'Test Game');
+  assert.equal((await visitor.post('/api/join', { username: 'Ann' })).json.stage, 'lobby');
+  assert.equal((await visitor.get('/api/board')).json.gamePassword, 'open-sesame');
+});
+
+test('the admin login also opens the player and screen pages', async (t) => {
+  const { base } = await boot(t, undefined, 'open-sesame');
+  const admin = await loginAdmin(base);
+  assert.equal((await admin.get('/api/board')).status, 200);
+  assert.equal((await admin.get('/api/admin/overview')).status, 200);
+
+  const player = client(base);
+  await player.post('/api/access', { password: 'open-sesame' });
+  assert.equal((await player.get('/api/admin/overview')).status, 401);
 });
