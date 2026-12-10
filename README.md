@@ -17,7 +17,7 @@ The server prints three sets of URLs. Use the printed LAN address (for example `
 | Page | Path | Who it is for |
 | --- | --- | --- |
 | Players | `/` | Everyone playing, on their phones. Needs the game password. |
-| Screen | `/board` | The projector. Shows the question, the answer when revealed, and the leaderboard. Needs the game password. |
+| Screen | `/board` | The projector. Shows the question, the answer when revealed, and the leaderboard. After a reveal the host can turn on Guesses to show what each player answered. Needs the game password. |
 | Admin | `/admin` | The host. Runs the game. Needs the admin password. |
 
 | Variable | Default | Meaning |

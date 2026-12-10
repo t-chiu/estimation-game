@@ -1,9 +1,10 @@
 import { api, h, live } from '/dom.js';
-import { answerHero, leaderboard, showGate, sortToggle } from '/shared.js';
+import { answerHero, guessToggle, leaderboard, showGate, sortToggle } from '/shared.js';
 
 const root = document.getElementById('app');
 let view = null;
 let sort = 'overall';
+let guesses = false;
 
 const people = (n) => `${n} ${n === 1 ? 'player' : 'players'}`;
 
@@ -42,14 +43,20 @@ function render() {
       h('section', { class: 'sheet', 'aria-labelledby': 'board-title' },
         h('div', { class: 'board-title' },
           h('h2', { id: 'board-title' }, lobby ? 'In the room' : 'Leaderboard'),
-          revealed ? sortToggle(sort, (next) => {
-            sort = next;
-            render();
-          }) : null,
+          revealed ? h('div', { class: 'board-controls' },
+            guessToggle(guesses, (next) => {
+              guesses = next;
+              render();
+            }),
+            sortToggle(sort, (next) => {
+              sort = next;
+              render();
+            }),
+          ) : null,
         ),
         lobby
           ? h('ul', { class: 'roster' }, v.leaderboard.map((row) => h('li', {}, row.username)))
-          : leaderboard(v.leaderboard, { sort: revealed ? sort : 'overall', wide: true }),
+          : leaderboard(v.leaderboard, { sort: revealed ? sort : 'overall', wide: true, guesses: revealed && guesses }),
       ),
     ),
   );

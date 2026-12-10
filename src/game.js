@@ -99,7 +99,7 @@ function leaderboard(state, config, viewer) {
     username: row.player.username,
     multiplier: row.multiplier,
     points: row.points,
-    factor: current ? answerFor(row.player, current).factor : null,
+    ...(current ? answerFor(row.player, current) : { guess: null, factor: null }),
     you: row.player.id === viewer?.id,
   }));
 }

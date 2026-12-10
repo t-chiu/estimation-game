@@ -148,9 +148,12 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .segment { min-height: 2.5rem; padding: 4px 14px; font-size: 0.9rem; border-radius: 0; }
 .segment:first-child { border-radius: 6px 0 0 6px; }
 .segment:last-child { border-radius: 0 6px 6px 0; margin-left: -2px; }
+.segment:only-child { border-radius: 6px; margin-left: 0; }
 .segment[aria-pressed="true"] { color: var(--on-accent-2); background: var(--accent-2); border-color: var(--accent-2); }
 .board-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
 .board-title h2, .board-title .segments { margin: 0; }
+.board-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.board .guess { flex: 0 0 auto; font-size: 0.9em; white-space: nowrap; }
 .board .pts { flex: 0 0 5.5rem; text-align: right; font-weight: 700; }
 .board li.you { background: var(--accent); color: var(--on-accent); border-radius: 4px; font-weight: 700; border-bottom-color: transparent; }
 .who-name { overflow-wrap: anywhere; }
@@ -208,10 +211,12 @@ thead th:last-child, td:last-child { position: sticky; right: 0; background: var
 .screen .hero-number { font-size: clamp(2.2rem, 5vw, 4.5rem); }
 .screen .answer-hero .note { font-size: 1.2rem; }
 .screen .color-text { font-size: clamp(1.3rem, 2.2vw, 2rem); }
-.screen .board { font-size: clamp(1.05rem, 1.5vw, 1.5rem); }
-.screen .board .pts { flex-basis: 7em; }
-.screen .board .this-q { flex-basis: 6em; text-align: right; }
-.screen .board .mult { flex-basis: 5em; text-align: right; }
+/* Column widths follow the board's font size, not each cell's, so the smaller header labels line up with the rows. */
+.screen .board { --board-font: clamp(1.05rem, 1.5vw, 1.5rem); font-size: var(--board-font); }
+.screen .board .pts { flex-basis: calc(5.5 * var(--board-font)); }
+.screen .board .this-q { flex-basis: calc(5.4 * var(--board-font)); text-align: right; }
+.screen .board .mult { flex-basis: calc(4.5 * var(--board-font)); text-align: right; }
+.screen .board .guess { flex-basis: calc(3.6 * var(--board-font)); text-align: right; }
 .board .board-head { font: 500 0.8rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
 .board .board-head span { opacity: 1; font-size: inherit; font-weight: inherit; }
 .tally { font-size: 1.3rem; margin: 12px 0 0; color: var(--ink-soft); }

@@ -21,28 +21,37 @@ const byQuestion = (rows) => {
 };
 
 /**
- * @param {{ sort?: 'overall' | 'question', wide?: boolean }} [options] sort 'question' orders by the revealed
- *   question's factor. wide shows both the question and overall columns, with labels.
+ * @param {{ sort?: 'overall' | 'question', wide?: boolean, guesses?: boolean }} [options] sort 'question' orders by the revealed
+ *   question's factor. wide shows both the question and overall columns, with labels. guesses adds each
+ *   player's guess and drops the overall column.
  */
-export function leaderboard(rows, { sort = 'overall', wide = false } = {}) {
+export function leaderboard(rows, { sort = 'overall', wide = false, guesses = false } = {}) {
   if (rows.length === 0) return h('p', { class: 'muted' }, 'Nobody has joined yet.');
   const question = sort === 'question';
   const showQuestion = question || (wide && rows.some((row) => row.factor !== null));
-  const showOverall = wide || !question;
+  const showOverall = !guesses && (wide || !question);
   const head = wide && h('li', { class: 'board-head', 'aria-hidden': 'true' },
     h('span', { class: 'rank' }),
     h('span', { class: 'who-name' }),
+    guesses ? h('span', { class: 'guess' }, 'Guess') : null,
     showQuestion ? h('span', { class: 'this-q' }, 'This question') : null,
-    h('span', { class: 'mult' }, 'Overall'),
+    showOverall ? h('span', { class: 'mult' }, 'Overall') : null,
     h('span', { class: 'pts' }, 'Points'),
   );
   return h('ol', { class: 'board' }, head, (question ? byQuestion(rows) : rows).map((row) => h('li', { class: row.you ? 'you' : '' },
     h('span', { class: 'num rank' }, row.rank),
     h('span', { class: 'who-name' }, row.username),
+    guesses ? h('span', { class: 'num guess' }, row.guess === null ? '–' : formatQuantity(row.guess)) : null,
     showQuestion ? h('span', { class: `num this-q${question ? ' sorted' : ''}` }, factorText(row.factor)) : null,
     showOverall ? h('span', { class: `num mult${question ? '' : ' sorted'}` }, multiplierText(row.multiplier)) : null,
     h('span', { class: 'num pts' }, pointsText(row.points)),
   )));
+}
+
+export function guessToggle(on, onChange) {
+  return h('div', { class: 'segments', role: 'group', 'aria-label': 'Show guesses' },
+    h('button', { type: 'button', class: 'segment', 'aria-pressed': String(on), onclick: () => onChange(!on) }, 'Guesses'),
+  );
 }
 
 export function sortToggle(sort, onChange) {

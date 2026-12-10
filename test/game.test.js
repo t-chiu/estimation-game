@@ -102,7 +102,7 @@ test('player view per stage never carries an unrevealed answer', () => {
 
   const reveal = playerView(state({ name: 'reveal', index: 0 }, players), config, me);
   assert.deepEqual(reveal.result, { guess: 200, factor: 2, answer: 100, note: 'n1', color: 'c1', closerThan: 0 });
-  assert.deepEqual(reveal.leaderboard.map((r) => [r.username, r.factor, r.you]), [['other', 1, false], ['me', 2, true]]);
+  assert.deepEqual(reveal.leaderboard.map((r) => [r.username, r.factor, r.guess, r.you]), [['other', 1, 100, false], ['me', 2, 200, true]]);
   assert.equal(reveal.standing.rank, 2);
   assert.doesNotMatch(JSON.stringify(reveal), /1000|n2|c2|tok-/);
 
@@ -126,12 +126,13 @@ test('board view shows the question, then the answer, and counts who answered', 
   const open = boardView(state({ name: 'question', index: 0 }, players), config);
   assert.deepEqual([open.answered, open.playing, open.reveal], [1, 2, null]);
   assert.doesNotMatch(JSON.stringify(open), /"answer"|n1|c1/);
+  assert.ok(open.leaderboard.every((r) => r.guess === null && r.factor === null));
 
   const shown = boardView(state({ name: 'reveal', index: 0 }, players), config);
   assert.deepEqual(shown.reveal, { answer: 100, note: 'n1', color: 'c1' });
   assert.deepEqual(shown.leaderboard, [
-    { rank: 1, username: 'x', multiplier: 1, points: 100, factor: 1 },
-    { rank: 2, username: 'y', multiplier: null, points: 0, factor: null },
+    { rank: 1, username: 'x', multiplier: 1, points: 100, guess: 100, factor: 1 },
+    { rank: 2, username: 'y', multiplier: null, points: 0, guess: null, factor: null },
   ]);
 });
 
