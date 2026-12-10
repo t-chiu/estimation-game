@@ -112,19 +112,26 @@ function control(o) {
   const { phase } = o;
   const q = phase.index === undefined ? null : o.questions[phase.index];
   const last = q && q.number === o.questions.length;
-  const step = {
-    lobby: { status: 'Lobby. Players are joining.', button: 'Start: show question 1' },
-    question: { status: 'Players are answering.', button: 'Reveal the answer' },
-    reveal: { status: 'Answer is on screen.', button: last ? 'Show final results' : `Next: show question ${q?.number + 1}` },
-    finished: { status: 'Round finished. Final results are on screen.', button: null },
+  const status = {
+    lobby: 'Lobby. Players are joining.',
+    question: 'Players are answering.',
+    reveal: 'Answer is on screen.',
+    finished: 'Round finished. Final results are on screen.',
   }[phase.name];
+  const next = { lobby: 'Start: show question 1', reveal: last ? 'Show final results' : `Next: show question ${q?.number + 1}` }[phase.name];
+  const advance = (label, enabled) => h('button', {
+    type: 'button', class: 'primary', disabled: !enabled, onclick: () => act('/api/admin/advance', { from: o.phaseKey }),
+  }, label);
 
   return h('section', { class: 'control', 'aria-label': 'Game control' },
     h('p', { class: 'count' }, q ? `Question ${q.number} of ${o.questions.length}` : `${o.questions.length} questions`),
     q ? h('p', { class: 'prompt' }, q.prompt) : null,
     q ? h('p', { class: 'num control-answer' }, `Answer: ${fullNumber(q.answer)}${q.unit ? ` ${q.unit}` : ''}`) : null,
-    h('p', { class: 'lede' }, step.status, phase.name === 'question' ? ` ${o.counts.answered} of ${o.counts.counted} answered.` : ''),
-    step.button ? h('button', { type: 'button', class: 'primary', onclick: () => act('/api/admin/advance', { from: o.phaseKey }) }, step.button) : null,
+    h('p', { class: 'lede' }, status, phase.name === 'question' ? ` ${o.counts.answered} of ${o.counts.counted} answered.` : ''),
+    phase.name === 'finished' ? null : h('div', { class: 'advance' },
+      advance('Reveal the answer', phase.name === 'question'),
+      advance(next ?? 'Next question', Boolean(next)),
+    ),
   );
 }
 
