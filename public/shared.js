@@ -68,9 +68,12 @@ export function sortToggle(sort, onChange) {
 }
 
 export function answerHero(question, { answer, note, color }) {
+  const number = h('p', { class: 'hero-number num' }, withUnit(answer, question.unit));
+  // Set through the CSSOM because the page's CSP blocks style attributes.
+  number.style.setProperty('--figure-chars', fullNumber(answer).length);
   return h('section', { class: 'answer-hero', 'aria-label': 'Answer' },
     h('p', { class: 'count' }, 'Answer'),
-    h('p', { class: 'hero-number num' }, withUnit(answer, question.unit)),
+    number,
     note ? h('p', { class: 'note' }, note) : null,
     color ? h('p', { class: 'color-text' }, color) : null,
   );

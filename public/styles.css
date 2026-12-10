@@ -191,7 +191,12 @@ thead th:last-child, td:last-child { position: sticky; right: 0; background: var
 .answer-hero .count, .answer-hero .note { color: inherit; margin: 0; }
 .answer-hero .note { margin-top: 6px; opacity: 0.9; }
 .color-text { font: italic 600 1.15rem/1.35 var(--serif); margin: 10px 0 0; padding-top: 10px; border-top: 2px dashed currentColor; }
-.hero-number { font-size: 1.9rem; font-weight: 700; line-height: 1.2; margin: 2px 0 0; overflow-wrap: anywhere; }
+.hero-number { --hero-size: 1.9rem; font-size: var(--hero-size); font-weight: 700; line-height: 1.2; margin: 2px 0 0; overflow-wrap: anywhere; }
+/* The figure never wraps, so a long one shrinks to the box instead. 0.62em covers the widest fallback monospace digit. */
+@supports (width: 1cqi) {
+  .answer-hero { container-type: inline-size; }
+  .hero-number { font-size: min(var(--hero-size), calc(100cqi / (var(--figure-chars, 1) * 0.62))); }
+}
 @keyframes pop { from { transform: scale(0.94); opacity: 0; } }
 .waiting::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.5em; border-radius: 50%; background: var(--accent-2); animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.25; } }
@@ -208,7 +213,7 @@ thead th:last-child, td:last-child { position: sticky; right: 0; background: var
 .screen .sheet h2 { margin-top: 0; font-size: 1.5rem; }
 .screen-prompt { font: 600 clamp(1.6rem, 3vw, 2.8rem)/1.25 var(--serif); margin: 0 0 20px; }
 .screen-prompt .unit { font-size: 0.6em; }
-.screen .hero-number { font-size: clamp(2.2rem, 5vw, 4.5rem); }
+.screen .hero-number { --hero-size: clamp(2.2rem, 5vw, 4.5rem); }
 .screen .answer-hero .note { font-size: 1.2rem; }
 .screen .color-text { font-size: clamp(1.3rem, 2.2vw, 2rem); }
 /* Column widths follow the board's font size, not each cell's, so the smaller header labels line up with the rows. */
